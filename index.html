@@ -71,6 +71,12 @@ button{
     gap:10px;
 }
 
+.member-box{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
 .member-btn{
     padding:12px 18px;
     border:none;
@@ -95,6 +101,7 @@ button{
     display:flex;
     gap:5px;
     width:100%;
+    flex-wrap:wrap;
 }
 
 .small-btn{
@@ -111,6 +118,10 @@ button{
 
 .delete-btn{
     background:#e74c3c;
+}
+
+.edit-btn{
+    background:#f39c12;
 }
 </style>
 </head>
@@ -166,6 +177,9 @@ function render(){
 
         data[genre].forEach((member,index)=>{
 
+            const box = document.createElement("div");
+            box.className = "member-box";
+
             const btn = document.createElement("button");
             btn.className = "member-btn";
 
@@ -181,7 +195,46 @@ function render(){
                 render();
             };
 
-            memberArea.appendChild(btn);
+            const miniButtons = document.createElement("div");
+            miniButtons.className = "edit-buttons";
+
+            const editMemberBtn = document.createElement("button");
+            editMemberBtn.className = "small-btn edit-btn";
+            editMemberBtn.textContent = "編集";
+
+            editMemberBtn.onclick = ()=>{
+
+                const newName = prompt("新しい名前", member.name);
+
+                if(newName){
+                    member.name = newName;
+                    saveData();
+                    render();
+                }
+            };
+
+            const deleteMemberBtn = document.createElement("button");
+            deleteMemberBtn.className = "small-btn delete-btn";
+            deleteMemberBtn.textContent = "削除";
+
+            deleteMemberBtn.onclick = ()=>{
+
+                if(confirm(member.name + " を削除しますか？")){
+
+                    data[genre].splice(index,1);
+
+                    saveData();
+                    render();
+                }
+            };
+
+            miniButtons.appendChild(editMemberBtn);
+            miniButtons.appendChild(deleteMemberBtn);
+
+            box.appendChild(btn);
+            box.appendChild(miniButtons);
+
+            memberArea.appendChild(box);
         });
 
         const editArea = document.createElement("div");
@@ -193,14 +246,38 @@ function render(){
 
         addMemberBtn.onclick = ()=>{
             const name = prompt("部員名");
+
             if(name){
                 data[genre].push({
                     name:name,
                     checked:false
                 });
+
                 saveData();
                 render();
             }
+        };
+
+        const editGenreBtn = document.createElement("button");
+        editGenreBtn.className = "small-btn edit-btn";
+        editGenreBtn.textContent = "ジャンル名変更";
+
+        editGenreBtn.onclick = ()=>{
+
+            const newGenre = prompt("新しいジャンル名", genre);
+
+            if(!newGenre) return;
+
+            if(data[newGenre]){
+                alert("そのジャンル名は既に存在します");
+                return;
+            }
+
+            data[newGenre] = data[genre];
+            delete data[genre];
+
+            saveData();
+            render();
         };
 
         const deleteGenreBtn = document.createElement("button");
@@ -208,14 +285,18 @@ function render(){
         deleteGenreBtn.textContent = "ジャンル削除";
 
         deleteGenreBtn.onclick = ()=>{
+
             if(confirm(genre + " を削除しますか？")){
+
                 delete data[genre];
+
                 saveData();
                 render();
             }
         };
 
         editArea.appendChild(addMemberBtn);
+        editArea.appendChild(editGenreBtn);
         editArea.appendChild(deleteGenreBtn);
 
         memberArea.appendChild(editArea);
@@ -247,6 +328,7 @@ function addGenre(){
 function resetChecks(){
 
     for(const genre in data){
+
         data[genre].forEach(member=>{
             member.checked = false;
         });
